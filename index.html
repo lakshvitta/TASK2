@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brew & Hearth Cafe — Order & Billing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">☕</div>
+        <div>
+          <div class="brand-title">Brew & Hearth Cafe</div>
+          <div class="brand-sub">Artisanal Coffee • Fresh Bakes • Table Ordering</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="table-badge">
+          <span>📍 Mode:</span>
+          <select id="diningMode">
+            <option value="Table 04">Dine-in • Table 04</option>
+            <option value="Table 01">Dine-in • Table 01</option>
+            <option value="Table 02">Dine-in • Table 02</option>
+            <option value="Patio 07">Patio • Table 07</option>
+            <option value="Takeaway">Takeaway Counter</option>
+          </select>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="openFeedbackModal()">⭐ Feedback</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="interaction-bar">
+        <div>
+          <h3>Need anything at your table?</h3>
+          <p>Tap a quick request to alert our cafe baristas & floor staff immediately.</p>
+        </div>
+        <div class="quick-requests">
+          <button class="btn btn-sm" onclick="sendServiceRequest('Water Refill')">💧 Water Refill</button>
+          <button class="btn btn-sm" onclick="sendServiceRequest('Call Waiter')">🙋 Call Waiter</button>
+          <button class="btn btn-sm" onclick="sendServiceRequest('Cutlery & Napkins')">🍴 Cutlery</button>
+          <button class="btn btn-sm" onclick="sendServiceRequest('Wi-Fi Password')">📶 Wi-Fi Pass</button>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="searchInput" placeholder="Search chai, sulaimani, coffee..." />
+        </div>
+        <div class="categories" id="categoryTabs">
+          <button class="cat-pill active" data-cat="All">All</button>
+          <button class="cat-pill" data-cat="Coffee">Coffee</button>
+          <button class="cat-pill" data-cat="Tea">Tea & Matcha</button>
+          <button class="cat-pill" data-cat="Bakery">Bakery</button>
+          <button class="cat-pill" data-cat="Savory">Savory Bites</button>
+        </div>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <aside class="billing-panel">
+      <div class="panel-header">
+        <h2>Your Order & Bill</h2>
+        <button class="btn btn-outline btn-sm" onclick="clearCart()">Clear</button>
+      </div>
+      <div class="customer-row">
+        <div class="field"><label>Guest Name</label><input type="text" id="guestName" placeholder="e.g., Aarav" /></div>
+        <div class="field"><label>Phone (for e-Bill)</label><input type="tel" id="guestPhone" placeholder="Optional" /></div>
+      </div>
+      <div class="cart-list" id="cartList">
+        <div class="empty-cart">Your tray is empty.<br/>Select items from the menu to start ordering.</div>
+      </div>
+      <div class="field" style="margin-bottom: 12px;">
+        <label>Order-wide Kitchen Note</label>
+        <input type="text" id="kitchenNote" placeholder="Allergies, extra hot, serve together..." />
+      </div>
+      <div class="promo-row">
+        <input type="text" id="promoInput" placeholder="Promo code (Try CAFE10)" />
+        <button class="btn btn-outline btn-sm" onclick="applyPromo()">Apply</button>
+      </div>
+      <div class="tip-row">
+        <label style="font-size: 0.76rem; font-weight: 600; color: var(--muted);">Add Barista Tip</label>
+        <div class="tip-options">
+          <button class="tip-btn active" onclick="setTip(0, this)">No Tip</button>
+          <button class="tip-btn" onclick="setTip(5, this)">5%</button>
+          <button class="tip-btn" onclick="setTip(10, this)">10%</button>
+          <button class="tip-btn" onclick="setTip(15, this)">15%</button>
+        </div>
+      </div>
+      <div class="bill-summary" id="billSummary">
+        <div class="bill-line"><span>Subtotal</span><span id="subVal">₹0.00</span></div>
+        <div class="bill-line discount" id="discRow" style="display:none;"><span>Promo Discount (10%)</span><span id="discVal">-₹0.00</span></div>
+        <div class="bill-line"><span>CGST (2.5%) + SGST (2.5%)</span><span id="taxVal">₹0.00</span></div>
+        <div class="bill-line"><span>Barista Tip</span><span id="tipVal">₹0.00</span></div>
+        <div class="bill-total"><span>Grand Total</span><span id="totalVal">₹0.00</span></div>
+      </div>
+      <label style="font-size: 0.76rem; font-weight: 600; color: var(--muted); display:block; margin-bottom:6px;">Payment Method</label>
+      <div class="payment-methods">
+        <div class="pay-opt active" onclick="selectPayment('UPI / QR', this)">📱 UPI / QR</div>
+        <div class="pay-opt" onclick="selectPayment('Card', this)">💳 Card</div>
+        <div class="pay-opt" onclick="selectPayment('Cash', this)">💵 Cash</div>
+      </div>
+      <button class="btn btn-accent" style="width:100%; padding: 12px;" onclick="placeOrder()">Place Order & Generate Bill</button>
+      <div class="tracker-box" id="trackerBox">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:0.86rem; color: var(--sage);" id="trackerOrderId">Order #BH-1024</strong>
+          <button class="btn btn-outline btn-sm" onclick="openLastReceipt()">View Bill</button>
+        </div>
+        <div class="tracker-steps" id="trackerSteps">
+          <span class="done">✓ Received</span>
+          <span id="stepPrep">● Brewing</span>
+          <span id="stepReady">○ Ready</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="customModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalItemName">Item Name</h3>
+          <small id="modalItemPrice" style="color:var(--muted);"></small>
+        </div>
+        <button class="close-btn" onclick="closeModal('customModal')">✕</button>
+      </div>
+      <div class="option-group" id="sizeGroup">
+        <h4>Choose Size</h4>
+        <div class="option-chips">
+          <div class="chip selected" data-type="size" data-val="Regular" data-extra="0">Regular</div>
+          <div class="chip" data-type="size" data-val="Large" data-extra="40">Large (+₹40)</div>
+        </div>
+      </div>
+      <div class="option-group" id="milkGroup">
+        <h4>Milk / Preparation</h4>
+        <div class="option-chips">
+          <div class="chip selected" data-type="milk" data-val="Whole Milk" data-extra="0">Whole Milk</div>
+          <div class="chip" data-type="milk" data-val="Oat Milk" data-extra="50">Oat Milk (+₹50)</div>
+          <div class="chip" data-type="milk" data-val="Almond Milk" data-extra="50">Almond Milk (+₹50)</div>
+        </div>
+      </div>
+      <div class="option-group">
+        <h4>Add-ons</h4>
+        <div class="option-chips">
+          <div class="chip" data-type="addon" data-val="Extra Espresso Shot" data-extra="45">Extra Shot (+₹45)</div>
+          <div class="chip" data-type="addon" data-val="Hazelnut Syrup" data-extra="35">Hazelnut Syrup (+₹35)</div>
+          <div class="chip" data-type="addon" data-val="Whipped Cream" data-extra="30">Whipped Cream (+₹30)</div>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label>Item Note (Optional)</label>
+        <input type="text" id="itemCustomNote" placeholder="e.g., Less ice, no sugar..." />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="confirmAddItem()">Add to Order</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal">
+      <div class="modal-header no-print">
+        <h3>Tax Invoice & Receipt</h3>
+        <button class="close-btn" onclick="closeModal('receiptModal')">✕</button>
+      </div>
+      <div class="receipt-box" id="receiptContent"></div>
+      <div class="no-print" style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn btn-outline" style="flex:1;" onclick="window.print()">🖨️ Print Bill</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="closeModal('receiptModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Share Your Cafe Experience</h3>
+        <button class="close-btn" onclick="closeModal('feedbackModal')">✕</button>
+      </div>
+      <div class="option-group">
+        <h4>Rate Our Coffee & Service</h4>
+        <div class="option-chips" id="ratingChips">
+          <div class="chip selected" onclick="selectRating(5, this)">⭐⭐⭐⭐⭐ Amazing</div>
+          <div class="chip" onclick="selectRating(4, this)">⭐⭐⭐⭐ Good</div>
+          <div class="chip" onclick="selectRating(3, this)">⭐⭐⭐ Okay</div>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>Comments for the Barista</label>
+        <textarea id="feedbackText" rows="3" placeholder="Tell us what you loved..."></textarea>
+      </div>
+      <button class="btn btn-accent" style="width:100%;" onclick="submitFeedback()">Submit Feedback</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
